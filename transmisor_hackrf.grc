@@ -64,7 +64,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [4144, 1048.0]
+    coordinate: [4160, 1144.0]
     rotation: 0
     state: enabled
 - name: codigo_bytes
@@ -76,7 +76,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [3816, 1088.0]
+    coordinate: [3816, 1184.0]
     rotation: 0
     state: enabled
 - name: codigo_str
@@ -88,7 +88,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [3816, 968.0]
+    coordinate: [3808, 1064.0]
     rotation: 0
     state: enabled
 - name: filtro_formador_pulso
@@ -170,7 +170,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [4136, 920.0]
+    coordinate: [4160, 1048.0]
     rotation: 0
     state: enabled
 - name: padding
@@ -209,6 +209,43 @@ blocks:
     coordinate: [400, 48.0]
     rotation: 0
     state: enabled
+- name: analog_noise_source_x_0
+  id: analog_noise_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    amp: '.3'
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    noise_type: analog.GR_GAUSSIAN
+    seed: '0'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [3416, 932.0]
+    rotation: 0
+    state: enabled
+- name: blocks_add_xx_0
+  id: blocks_add_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [3880, 876.0]
+    rotation: 0
+    state: enabled
 - name: blocks_burst_to_stream_0
   id: blocks_burst_to_stream
   parameters:
@@ -226,6 +263,23 @@ blocks:
     bus_source: false
     bus_structure: null
     coordinate: [3704, 356.0]
+    rotation: 0
+    state: enabled
+- name: blocks_freqshift_cc_0
+  id: blocks_freqshift_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    freq: 40e3
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    sample_rate: samp_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [3552, 824.0]
     rotation: 0
     state: enabled
 - name: blocks_message_strobe_0
@@ -363,7 +417,7 @@ blocks:
     bus_structure: null
     coordinate: [4056, 408.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: digital_constellation_encoder_bc_0
   id: digital_constellation_encoder_bc
   parameters:
@@ -407,13 +461,33 @@ blocks:
     minoutbuf: '0'
     sps: '2'
     symbols: cod_modulado
-    threshold: '.5'
+    threshold: '.35'
     threshold_method: digital.THRESHOLD_ABSOLUTE
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [3880, 708.0]
+    coordinate: [4336, 716.0]
+    rotation: 0
+    state: enabled
+- name: digital_fll_band_edge_cc_0
+  id: digital_fll_band_edge_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    filter_size: 11*sps
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rolloff: '.35'
+    samps_per_sym: sps
+    type: cc
+    w: '.006'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [4016, 832.0]
     rotation: 0
     state: enabled
 - name: digital_protocol_formatter_async_0
@@ -1469,7 +1543,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [4248, 720.0]
+    coordinate: [4664, 728.0]
     rotation: 0
     state: enabled
 - name: soapy_hackrf_sink_0
@@ -1491,7 +1565,7 @@ blocks:
     bus_structure: null
     coordinate: [4056, 252.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: tab_tx
   id: qtgui_tab_widget
   parameters:
@@ -1528,13 +1602,16 @@ blocks:
     state: enabled
 
 connections:
+- [analog_noise_source_x_0, '0', blocks_add_xx_0, '1']
+- [blocks_add_xx_0, '0', digital_fll_band_edge_cc_0, '0']
 - [blocks_burst_to_stream_0, '0', blocks_tag_gate_0, '0']
 - [blocks_burst_to_stream_0, '0', blocks_throttle2_0, '0']
 - [blocks_burst_to_stream_0, '0', soapy_hackrf_sink_0, '0']
+- [blocks_freqshift_cc_0, '0', blocks_add_xx_0, '0']
 - [blocks_message_strobe_0, strobe, pdu_random_pdu_0, generate]
 - [blocks_repack_bits_bb_0, '0', digital_constellation_encoder_bc_0, '0']
 - [blocks_repack_bits_bb_0_0, '0', digital_constellation_encoder_bc_0_0, '0']
-- [blocks_tag_gate_0, '0', digital_corr_est_cc_0, '0']
+- [blocks_tag_gate_0, '0', blocks_freqshift_cc_0, '0']
 - [blocks_tagged_stream_multiply_length_0, '0', blocks_burst_to_stream_0, '0']
 - [blocks_tagged_stream_multiply_length_0, '0', qtgui_const_sink_x_0_0, '0']
 - [blocks_tagged_stream_multiply_length_0, '0', qtgui_eye_sink_x_0_0, '0']
@@ -1550,6 +1627,7 @@ connections:
 - [digital_constellation_encoder_bc_0_0, '0', qtgui_time_sink_x_0_0, '0']
 - [digital_corr_est_cc_0, '0', qtgui_time_sink_x_0_0_1_0_0, '0']
 - [digital_corr_est_cc_0, '1', qtgui_time_sink_x_0_0_1_0_0, '1']
+- [digital_fll_band_edge_cc_0, '0', digital_corr_est_cc_0, '0']
 - [digital_protocol_formatter_async_0, header, pdu_pdu_to_tagged_stream_0_0_0, pdus]
 - [digital_protocol_formatter_async_0, payload, pdu_pdu_to_tagged_stream_0_0, pdus]
 - [interp_fir_filter_xxx_0, '0', blocks_tagged_stream_multiply_length_0, '0']
